@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rishant Singh | Computer Science E-Notes</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
+
+        /* =========================================
+           SCROLLBAR REMOVAL & DISABLE SELECT
+           ========================================= */
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+
+        html, body { background-color: #050505; color: #ffffff; margin: 0; overflow-x: hidden; width: 100%; }
+        .app-background { background-image: radial-gradient(circle at 50% 0%, #1a1f2e 0%, #050505 70%); min-height: 100vh; display: flex; flex-direction: column; width: 100%; }
+
+        /* =========================================
+           FIXED NAVIGATION & SLEEK MOBILE MENU
+           ========================================= */
+        .glass-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.2rem 3rem; 
+            position: fixed; /* Locks nav to the top permanently */
+            top: 0; left: 0; width: 100%; 
+            z-index: 9999; /* Ensures it stays above all content */
+            background: rgba(5, 5, 5, 0.126); /* Darker glass so scrolling text doesn't clash */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; color: #ffffff; z-index: 1001; position: relative; }
+        
+        .nav-links { list-style: none; display: flex; gap: 1.8rem; }
+        .nav-links a { text-decoration: none; color: #9ca3af; font-size: 1.05rem; font-weight: 600; transition: all 0.3s ease; padding: 0.5rem 0; position: relative; }
+        .nav-links a:hover { color: #ffffff; }
+        .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background: #38bdf8; transition: width 0.3s ease; }
+        .nav-links a:hover::after, .active-link::after { width: 100%; }
+        .active-link { color: #ffffff !important; }
+
+        .menu-toggle { display: none; flex-direction: column; justify-content: space-between; width: 32px; height: 24px; cursor: pointer; z-index: 1001; position: relative; }
+        .menu-toggle span { display: block; height: 3px; width: 100%; background-color: #ffffff; border-radius: 3px; transition: all 0.3s ease-in-out; }
+        .menu-toggle.open span:nth-child(1) { transform: translateY(10px) rotate(45deg); background-color: #38bdf8; }
+        .menu-toggle.open span:nth-child(2) { opacity: 0; }
+        .menu-toggle.open span:nth-child(3) { transform: translateY(-11px) rotate(-45deg); background-color: #38bdf8; }
+
+        /* Added padding-top to push content below the fixed nav */
+        .main-content { flex: 1; display: flex; align-items: flex-start; justify-content: center; width: 100%; padding-top: 80px; }
+        .glass-card { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); overflow: hidden; width: 100%; }
+
+        /* Home Page */
+        .hero-container { width: 100%; min-height: calc(100vh - 80px); display: flex; justify-content: center; align-items: center; padding: 2rem; }
+        .main-card { padding: 5rem 4rem; text-align: center; max-width: 800px; width: 100%; animation: fadeUp 1s ease-out; transition: transform 0.1s; }
+        .main-card h1 { font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; margin-bottom: 0.5rem; letter-spacing: 2px; }
+        .main-card h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 300; color: #9ca3af; margin-bottom: 2.5rem; font-family: monospace; }
+
+        /* Content Pages */
+        .page-container { width: 100%; padding: 3rem 2rem; display: flex; justify-content: center; box-sizing: border-box; }
+        .content-card { padding: 3rem; width: 100%; max-width: 1000px; text-align: left; }
+        .content-card h2 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 1rem; }
+
+        /* Reflections Article (Fixed Avatar Face Visibility) */
+        .article-card { max-width: 900px; padding: 0; overflow: hidden; }
+        .article-cover { height: 220px; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); width: 100%; }
+        .author-avatar-wrapper { text-align: center; margin-top: -75px; position: relative; z-index: 10; }
+        
+        .profile-pic-large { 
+            width: 150px; height: 150px; border-radius: 50%; object-fit: cover; object-position: top; 
+            border: 4px solid #1a1f2e; box-shadow: 0 10px 25px rgba(0,0,0,0.6); background: #050505; 
+        }
+        
+        .author-info h3 { font-size: 1.8rem; margin-top: 0.8rem; color: #ffffff; }
+        .author-info span { color: #38bdf8; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .article-padding { padding: 2rem 4rem 4rem 4rem; }
+        .article-title { font-size: clamp(2rem, 5vw, 2.5rem) !important; margin-top: 1rem; margin-bottom: 0.5rem !important; border-bottom: none !important; padding-bottom: 0 !important; text-align: center; line-height: 1.2; }
+        .article-subtitle { color: #9ca3af; font-weight: 400; margin-bottom: 3rem; font-size: 1.3rem; text-align: center; }
+        
+        .article-body h3 { font-size: 1.6rem; margin: 3rem 0 1.5rem 0; color: #e5e7eb; border-left: 4px solid #38bdf8; padding-left: 12px; }
+        .article-body p, .article-body li { color: #d1d5db; line-height: 1.9; margin-bottom: 1.5rem; font-size: 1.15rem; }
+        .article-body ul { padding-left: 2rem; margin-bottom: 2.5rem; }
+        .article-body li strong { color: #ffffff; }
+
+        /* Theme-Synced Dropdown (Accordion) Styles */
+        .custom-dropdown { margin-bottom: 1.5rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; background: rgba(0, 0, 0, 0.2); overflow: hidden; transition: all 0.3s ease; width: 100%; }
+        .dropdown-header { padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: rgba(255, 255, 255, 0.02); transition: background 0.3s ease; }
+        .dropdown-header:hover { background: rgba(255, 255, 255, 0.08); }
+        .dropdown-header h3 { font-size: 1.3rem; color: #ffffff; font-weight: 600; margin: 0; letter-spacing: 0.5px; }
+        .accordion-icon { font-size: 1.8rem; color: #9ca3af; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.05); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 300; }
+        .dropdown-header.open .accordion-icon { background: rgba(56, 189, 248, 0.15); color: #38bdf8; transform: rotate(180deg); }
+        .dropdown-header.open h3 { color: #38bdf8; }
+        .dropdown-content-wrapper { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dropdown-content-wrapper.open { grid-template-rows: 1fr; }
+        .dropdown-content-inner { overflow: hidden; }
+        .dropdown-padding { padding: 0.5rem 2rem 2rem 2rem; }
+
+        /* Python IDE Styles */
+        .program-title { color: #ffffff; font-size: 1.2rem; margin-bottom: 1rem; border-left: 3px solid #38bdf8; padding-left: 0.8rem; }
+        .ide-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; width: 100%; }
+        .code-editor, .terminal-output { background: rgba(0, 0, 0, 0.5); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.2rem; display: flex; flex-direction: column; height: 300px; width: 100%; }
+        .ide-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 1rem; color: #9ca3af; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.5rem; }
+        .code-textarea { flex: 1; background: transparent; color: #e5e7eb; font-family: 'Fira Code', monospace; font-size: 1rem; border: none; resize: none; outline: none; line-height: 1.6; overflow-y: auto; cursor: default; width: 100%; }
+        .terminal-content { flex: 1; font-family: 'Fira Code', monospace; font-size: 1rem; color: #38bdf8; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; overflow-y: auto; padding-right: 5px; width: 100%; }
+        .error-output { color: #f87171; }
+        .copy-btn { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 0.4rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-family: 'Poppins', sans-serif; font-size: 0.9rem; }
+        .copy-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.6); }
+        .copy-btn:active { transform: scale(0.95); }
+
+        /* DRIVE PDF GALLERY STYLES */
+        .pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; width: 100%; }
+        .pdf-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 1.8rem; display: flex; flex-direction: column; transition: all 0.3s ease; text-decoration: none; color: white; cursor: pointer; width: 100%; }
+        .pdf-card:hover { transform: translateY(-5px); background: rgba(56, 189, 248, 0.05); border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .pdf-icon { font-size: 2.5rem; margin-bottom: 1rem; color: #f87171; }
+        .pdf-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .pdf-desc { font-size: 1rem; color: #9ca3af; margin-bottom: 1.5rem; flex: 1; line-height: 1.5;}
+        .pdf-action { color: #38bdf8; font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .pdf-action span { transition: transform 0.3s ease; }
+        .pdf-card:hover .pdf-action span { transform: translate(3px, -3px); } 
+
+        /* Buttons */
+        .btn { padding: 1rem 3rem; font-size: 1.1rem; font-weight: 600; color: #111; background: #ffffff; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2); }
+
+        @keyframes fadeUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .fade-in { animation: fadeUp 0.6s ease-out; }
+
+        /* =========================================
+           HIGHLY RESPONSIVE MOBILE FIXES
+           ========================================= */
+        @media screen and (max-width: 1024px) {
+            .glass-nav { padding: 1.2rem 1.5rem; }
+            .menu-toggle { display: flex; }
+            
+            .nav-links { 
+                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+                flex-direction: column; align-items: center; justify-content: center; 
+                background: rgba(5, 5, 5, 0.98); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+                gap: 2.5rem; opacity: 0; visibility: hidden; transform: translateY(-20px); z-index: 1000;
+                transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .nav-links.mobile-open { opacity: 1; visibility: visible; transform: translateY(0); }
+            .nav-links a { font-size: 1.8rem; font-weight: 600; }
+            
+            .page-container { padding: 1.5rem 1rem; }
+            .content-card { padding: 2rem 1.5rem; border-radius: 20px;}
+            .article-padding { padding: 1.5rem 1.5rem 3rem 1.5rem; }
+            
+            .ide-container { grid-template-columns: 1fr; margin-bottom: 2rem; gap: 1rem; }
+            .code-editor, .terminal-output { height: 250px; padding: 1rem; }
+            
+            .dropdown-padding { padding: 0.5rem 1rem 1.5rem 1rem; }
+            .dropdown-header { padding: 1.2rem; }
+            .dropdown-header h3 { font-size: 1.1rem; }
+            
+            .pdf-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { HashRouter, Routes, Route, NavLink, useNavigate, useParams, useLocation } = ReactRouterDOM;
+
+        function Navbar() {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const location = useLocation();
+            
+            useEffect(() => { 
+                setIsMenuOpen(false); 
+                document.body.style.overflow = 'auto'; 
+            }, [location]);
+
+            const toggleMenu = () => {
+                setIsMenuOpen(!isMenuOpen);
+                document.body.style.overflow = !isMenuOpen ? 'hidden' : 'auto'; 
+            };
+
+            const links = [
+                { name: 'Home', path: '/' },
+                { name: 'Reflections', path: '/page/reflections' },
+                { name: 'CBSE 12 CS', path: '/page/cbse-12-cs' },
+                { name: 'CBSE 11 CS', path: '/page/cbse-11-cs' },
+                { name: 'Python Programs', path: '/page/python-programs' },
+                { name: 'PYQs', path: '/page/pyqs' },
+                { name: 'Archive', path: '/page/archive' },
+                { name: 'Circulars', path: '/page/circulars' },
+                { name: 'CBSE 10', path: '/page/cbse-10' },
+            ];
+
+            return (
+                <nav className="glass-nav no-select">
+                    <div className="logo">Rishant Singh</div>
+                    <div className={`menu-toggle ${isMenuOpen ? 'open' : ''}`} onClick={toggleMenu}>
+                        <span></span><span></span><span></span>
+                    </div>
+                    <ul className={`nav-links ${isMenuOpen ? 'mobile-open' : ''}`}>
+                        {links.map((link) => (
+                            <li key={link.name}>
+                                <NavLink to={link.path} className={({ isActive }) => isActive ? "active-link" : ""} end={link.path === '/'}>
+                                    {link.name}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            );
+        }
+
+        function Home() {
+            const [style, setStyle] = useState({});
+            const navigate = useNavigate();
+            const handleMouseMove = (e) => {
+                if (window.innerWidth <= 1024) return;
+                const xAxis = (window.innerWidth / 2 - e.clientX) / 60;
+                const yAxis = (window.innerHeight / 2 - e.clientY) / 60;
+                setStyle({ transform: `rotateY(${xAxis}deg) rotateX(${yAxis}deg)` });
+            };
+            const handleMouseLeave = () => { if (window.innerWidth > 1024) setStyle({ transform: `rotateY(0deg) rotateX(0deg)`, transition: 'transform 0.5s ease' }); };
+
+            return (
+                <div className="hero-container no-select" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+                    <div className="glass-card main-card" style={style}>
+                        <h1>"E-Notes"</h1>
+                        <h2>{`{Computer Science}`}</h2>
+                        <button className="btn" onClick={() => navigate('/page/python-programs')}>View Programs</button>
+                    </div>
+                </div>
+            );
+        }
+
+        // =========================================================================
+        // 📚 ALL PAGE DATA IS STORED HERE! 
+        // 📚 JUST PASTE HIS GOOGLE DRIVE LINKS IN THESE ARRAYS
+        // =========================================================================
+        const pageData = {
+            cbse12Notes: [
+                { title: "Chapter 1: Python Revision Tour", desc: "Complete recap of Class 11 basics, loops, and data types.", url: "https://drive.google.com/file/d/17nsnyQPOJl-bHm9vSdt4pyFa_sskog-J/view" },
+                { title: "Chapter 2: Working with Functions", desc: "Understanding scope, parameters, and return types.", url: "https://drive.google.com/file/d/1WRbU2VTmk4aoy3B8DQUAA4_OZasPTg_P/view" },
+                { title: "Chapter 3: Exception and Error Handling", desc: "Handling runtime errors and managing exceptions in Python.", url: "https://drive.google.com/file/d/1lQJlctLfWDwI_Bf4zeN8t5Og07bwMUU6/view" },
+                { title: "Chapter 4: Text File Handling", desc: "Reading, writing, and appending operations in text files.", url: "https://drive.google.com/file/d/1r8kzfpLs4HWWRwYCjuCn2Rzb_GsSb1-6/view" },
+                { title: "Chapter 5: Binary File Handling", desc: "Working with binary files using the pickle module.", url: "https://drive.google.com/file/d/13tokaQ4MuSOODc0mM3gHGxlcmZWv-vP5/view" },
+                { title: "Chapter 6: CSV File Handling", desc: "Reading and writing tabular data using the csv module.", url: "https://drive.google.com/file/d/1zP3FjvV_KfRXWDln6If2v_q1CpCrX_Ur/view" },
+                { title: "Chapter 7: Data Structure - Stack", desc: "Implementation of Stack data structures using Python lists.", url: "https://drive.google.com/file/d/1x0s816NdH0lRDGX-qwIow8afQ95dC9uB/view" },
+                { title: "Chapter 8: Computer Networks", desc: "Fundamentals of networking, topologies, devices, and protocols.", url: "https://drive.google.com/file/d/1KnANfDQOpcYR3OJGiy6lWS0EtUZxw2FG/view" },
+                { title: "Chapter 9: Database and SQL", desc: "Relational database concepts and executing SQL queries.", url: "https://drive.google.com/file/d/1o39caCTY4iKptlxw_gWpu8erf9Q5NlIn/view" }
+            ],
+            cbse11Notes: [
+                { title: "String Manipulation", desc: "Understanding string operations, slicing, and built-in functions in Python.", url: "https://drive.google.com/file/d/1qJ_T_e-Q3p3KHpBmcnhYshPtmhtTKQge/view" },
+                { title: "Python List", desc: "Comprehensive guide to lists, indexing, mutability, and list methods.", url: "https://drive.google.com/file/d/1DMNWVMV9rm7J1aaY3owV6RABaW8Kl_ZS/view" },
+                { title: "Tuple Note 1", desc: "Introduction to immutable sequences and basic tuple operations.", url: "https://drive.google.com/file/d/14_mWwq6cld1rPZxXMyFs_0Xbc6H6XFtM/view" },
+                { title: "Tuple Note 2", desc: "Advanced tuple concepts and comparisons with other data types.", url: "https://drive.google.com/file/d/1JhqoCn4UnKHPPlHhcsg_ui6fHaRS06kG/view" },
+                { title: "Python Dictionary", desc: "Working with key-value pairs, mapping, and dictionary manipulation.", url: "https://drive.google.com/file/d/1nhDcuu_MS195NPRf3OP6KzXZphp8qC_o/view" },
+                { title: "Python Modules", desc: "Importing modules, standard libraries, and modular programming concepts.", url: "https://drive.google.com/file/d/1Ixq9usIFJ7f9Ss2-nLABIOH7C2LDgxIq/view" },
+                { title: "Society, Law and Ethics", desc: "Exploring digital footprints, data privacy, and cyber ethics.", url: "https://drive.google.com/file/d/1UNAQ6ofzW9APE3e3eZWlEUJKezh8VoEK/view" },
+                { title: "Practical File", desc: "Compilation of lab exercises and Python programming assignments.", url: "https://drive.google.com/file/d/1_2GGsSqRQFuIVM073-NwcX6zPLZtMzC4/view" },
+                { title: "Miscellaneous", desc: "Additional resources and extra study materials folder.", url: "https://drive.google.com/drive/folders/1u3NCD0GEJ1QfZ6LTnswTtE1vWRLmsnIa" }
+            ],
+            cbse10Notes: [
+                { title: "Internet Services", desc: "Introduction to various services provided over the internet including communication and information retrieval.", url: "https://drive.google.com/file/d/1SOZX6BB77zS8oNmTWR-shnt7TdUnRJdC/view" },
+                { title: "E-learning", desc: "Understanding online education systems, virtual classrooms, and digital learning platforms.", url: "https://drive.google.com/file/d/1_h7Uk21sWGm5AyPB5yZkeVYOIF-kaUui/view" },
+                { title: "E-shopping", desc: "Exploring online marketplaces, electronic transactions, and the benefits of e-commerce.", url: "https://drive.google.com/file/d/1siYtrm4ljDVyT5FomrtjxV-0jWzNFrl-/view" },
+                { title: "E-banking", desc: "Guide to digital banking services, secure online transactions, and electronic fund transfers.", url: "https://drive.google.com/file/d/1_7tYd-5Fwvi_9wVUZ2eHz7HAZXFYhHnP/view" },
+                { title: "E-reservation", desc: "Process of booking tickets and services online for travel, hotels, and events.", url: "https://drive.google.com/file/d/1RPMvKyOtesZ9Q8GizBP34fixi7wBU-1L/view" },
+                { title: "Social Networking", desc: "Overview of digital platforms for social interaction, communication, and content sharing.", url: "https://drive.google.com/file/d/1yvTjLIKvA858iu7xMo4hbGcnVjsYu6vb/view" },
+                { title: "Mobile Network Generations", desc: "Evolution of mobile technology from 1G to 5G and their technical capabilities.", url: "https://drive.google.com/file/d/1hJ-r6WueGHPQdfDu7OYcaXIyQVJ8ZXXm/view" },
+                { title: "Protocols", desc: "Understanding the rules and standards (TCP/IP, HTTP, FTP) that govern data exchange on the web.", url: "https://drive.google.com/file/d/1NW2i81xhV2wpR1U68Q8m6NKSepnEQZgP/view" }
+            ],
+            pyqsFiles: [
+                { title: "Working with Functions PYQs", desc: "Previous year questions focusing on function definitions, arguments, and scope.", url: "https://drive.google.com/file/d/1DY8CWoGWmXDnVvL17RX31zGprIZxwGqN/view" },
+                { title: "Text File PYQs", desc: "Collection of exam questions related to reading and writing text files in Python.", url: "https://drive.google.com/file/d/1koqIuTsOXAFhbq5wCQ18aIUROMnY3xJ0/view" },
+                { title: "Binary File PYQs", desc: "Practice questions on pickle module and binary file operations.", url: "https://drive.google.com/file/d/1Z99NewB0Jt8aezZQdMcGp0BPm21c4veY/view" },
+                { title: "CSV File PYQs", desc: "Previous year questions on handling comma-separated values using the csv module.", url: "https://drive.google.com/file/d/1Y5Ewf5O7diTUnX5YqGl5xpssY76Xf4P1/view" },
+                { title: "Stack PYQs", desc: "Exam-oriented questions on Stack implementation using lists (Push/Pop operations).", url: "https://drive.google.com/file/d/1pCiGZxWQL1wOM_vrV7McYOsrrL2IJ-FO/view" },
+                { title: "Computer Network PYQs", desc: "Important questions on networking topologies, protocols, and devices.", url: "https://drive.google.com/file/d/17_NLXpxFz9fIVDPpNsAoKHLgq-ZOMKW0/view" },
+                { title: "SQL PYQs", desc: "Database management questions involving DDL, DML commands, and table joins.", url: "https://drive.google.com/file/d/1f--x-hEHLU_G0PFL1ixWCIdGBLv8Gfp-/view" }
+            ],
+            archiveFiles: [
+                { title: "CS 2025 Board", desc: "Official Computer Science board examination question paper for the year 2025.", url: "https://drive.google.com/file/d/1C67Yd7eV9wMboHrbg0bdpQ3_5T33-hA2/view" },
+                { title: "CS 2025 Compartment", desc: "Computer Science compartment examination paper for the year 2025.", url: "https://drive.google.com/file/d/1so62ceMA41PXF45RHLW759yXFOvYESpH/view" },
+                { title: "CS 2024 Board", desc: "Official Computer Science board examination question paper for the year 2024.", url: "https://drive.google.com/file/d/17P299DYz-ipkDUT-wjZJrnnc26tjVYIP/view" },
+                { title: "CS 2024 Compartment", desc: "Computer Science compartment examination paper for the year 2024.", url: "https://drive.google.com/file/d/17fe_8sPh9J1GNEVRLPek6rJzqhP-eqIF/view" },
+                { title: "CS 2023 Board", desc: "Official Computer Science board examination question paper for the year 2023.", url: "https://drive.google.com/file/d/1tje1FuvAV2qV-R4fAOMDORZCR3pXpj-F/view" },
+                { title: "CS 2023 Compartment", desc: "Computer Science compartment examination paper for the year 2023.", url: "https://drive.google.com/file/d/1x_L41kyQOYicU932Zmyd63gAuqim-1tA/view" },
+                { title: "CS 2022 Board", desc: "Official Computer Science board examination question paper for the year 2022.", url: "https://drive.google.com/file/d/1uSjdcW86WqMiatQnNeH1bos-HSOKktsY/view" },
+                { title: "CS 2022 Compartment", desc: "Computer Science compartment examination paper for the year 2022.", url: "https://drive.google.com/file/d/1u-c_xXmHhJkKAzJJ77X5bWQ38B6alPbt/view" }
+            ],
+            circularsFiles: [
+                { title: "XI CS Assingment", desc: "Practicle Files.", url: "https://drive.google.com/drive/folders/1U5jpMMdlcKyWqeFlYo8-xzoyB6vhTUxt" }
+            ]
+        };
+
+        // --- PYTHON SYLLABUS DATA ---
+        const pythonSamples = {
+            "str1_abbrev": {
+                group: "String Programs File 1",
+                name: "1. Abbreviate Name",
+                code: "# a=input('Enter full name: ')\na = 'Rishant Kumar Singh'  # Static input for demo\nprint('Enter full name:', a)\n\na=a.split()\nb=a[0][0]+'. '+a[1][0]+'. '+a[2]\nprint(b)"
+            },
+            "str1_anagram": {
+                group: "String Programs File 1",
+                name: "2. Anagram Checker",
+                code: "# str1=input('Enter first string: ')\n# str2=input('Enter second string: ')\nstr1 = 'listen'\nstr2 = 'silent'\nprint('First string:', str1)\nprint('Second string:', str2)\n\nif sorted(str1)==sorted(str2):\n    print('Anagrams')\nelse:\n    print('Not Anagrams')"
+            },
+            "str1_cipher": {
+                group: "String Programs File 1",
+                name: "3. Caesar Cipher Encryption",
+                code: "# input_str=input('Enter a string: ')\n# shift=int(input('Enter shift value: '))\ninput_str = 'HelloWorld'\nshift = 3\nprint(f'Enter a string: {input_str}')\nprint(f'Enter shift value: {shift}')\n\nresult=''\nfor char in input_str:\n    if char.isalpha():\n        if char.isupper():\n            code=65\n        else:\n            code=97\n        result+=chr((ord(char)-code+shift)%26+code)\n    else:\n        result+=char\nprint('Encrypted string: ',result)"
+            },
+            "list_p1": { group: "List Programs", name: "List Program Demo", code: "print('List programs coming soon!')" },
+            "tuple_p1": { group: "Tuple Programs", name: "Tuple Program Demo", code: "print('Tuple programs coming soon!')" },
+            "dict_p1": { group: "Dictionary Programs", name: "Dictionary Program Demo", code: "print('Dictionary programs coming soon!')" },
+            "beg_p1": { group: "Python Programs for Beginners", name: "Beginner Program Demo", code: "print('Beginner programs coming soon!')" },
+            "cond_p1": { group: "Conditional Statements", name: "Conditional Program Demo", code: "print('Conditional programs coming soon!')" },
+            "iter_p1": { group: "Iterative Statements", name: "Iterative Program Demo", code: "print('Iterative programs coming soon!')" },
+            "str2_p1": { group: "String Programs File 2", name: "String File 2 Demo", code: "print('String File 2 programs coming soon!')" },
+            "mod_p1": { group: "Module Programs", name: "Module Program Demo", code: "print('Module programs coming soon!')" }
+        };
+
+        const groupedSamples = Object.entries(pythonSamples).reduce((acc, [key, sample]) => {
+            if (!acc[sample.group]) acc[sample.group] = [];
+            acc[sample.group].push({ key, ...sample });
+            return acc;
+        }, {});
+
+        function PythonRunner({ title, code, isIdeReady }) {
+            const [output, setOutput] = useState("Waiting for Python Engine...");
+            const [isError, setIsError] = useState(false);
+            const [copied, setCopied] = useState(false);
+
+            useEffect(() => {
+                const executeCode = async () => {
+                    if (!window.pyodideInstance) return;
+                    try {
+                        window.pyodideInstance.runPython(`import sys\nfrom io import StringIO\nsys.stdout = StringIO()`);
+                        window.pyodideInstance.runPython(code);
+                        const stdout = window.pyodideInstance.runPython("sys.stdout.getvalue()");
+                        setOutput(stdout || "Code executed successfully (No output printed).");
+                        setIsError(false);
+                    } catch (error) {
+                        setIsError(true); 
+                        setOutput(error.toString());
+                    }
+                };
+                if (isIdeReady) { executeCode(); }
+            }, [isIdeReady, code]);
+
+            const handleCopy = () => {
+                navigator.clipboard.writeText(code);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            return (
+                <div>
+                    <h4 className="program-title no-select">{title}</h4>
+                    <div className="ide-container">
+                        <div className="code-editor">
+                            <div className="ide-header no-select">
+                                <span>main.py</span>
+                                <button className="copy-btn" onClick={handleCopy}>
+                                    {copied ? '✓ Copied' : '⧉ Copy Code'}
+                                </button>
+                            </div>
+                            <textarea className="code-textarea no-select" value={code} readOnly={true} spellCheck="false"></textarea>
+                        </div>
+                        <div className="terminal-output">
+                            <div className="ide-header no-select"><span>Terminal Output</span></div>
+                            <div className={`terminal-content ${isError ? 'error-output' : ''}`}>{output}</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function CategoryDropdown({ groupName, samples, isIdeReady, defaultOpen }) {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            return (
+                <div className="custom-dropdown">
+                    <div className={`dropdown-header no-select ${isOpen ? 'open' : ''}`} onClick={() => setIsOpen(!isOpen)}>
+                        <h3>{groupName}</h3>
+                        <div className="accordion-icon">{isOpen ? '−' : '+'}</div>
+                    </div>
+                    <div className={`dropdown-content-wrapper ${isOpen ? 'open' : ''}`}>
+                        <div className="dropdown-content-inner">
+                            <div className="dropdown-padding">
+                                {samples.map(sample => (
+                                    <PythonRunner key={sample.key} title={sample.name} code={sample.code} isIdeReady={isIdeReady} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function PdfGallery({ title, notes }) {
+            return (
+                <div className="pdf-grid no-select">
+                    {notes.map((note, index) => (
+                        <a key={index} href={note.url} target="_blank" rel="noopener noreferrer" className="pdf-card">
+                            <div className="pdf-icon">📄</div>
+                            <h3 className="pdf-title">{note.title}</h3>
+                            <p className="pdf-desc">{note.desc}</p>
+                            <div className="pdf-action">Open in New Tab <span>↗</span></div>
+                        </a>
+                    ))}
+                </div>
+            );
+        }
+
+        function ContentPage() {
+            const { pageName } = useParams();
+            const navigate = useNavigate();
+            const [isIdeReady, setIsIdeReady] = useState(false);
+
+            useEffect(() => {
+                if (pageName === 'python-programs' && !window.pyodideInstance) {
+                    async function loadPythonEnvironment() {
+                        try {
+                            window.pyodideInstance = await loadPyodide();
+                            setIsIdeReady(true);
+                        } catch (err) { console.error(err); }
+                    }
+                    loadPythonEnvironment();
+                } else if (window.pyodideInstance) {
+                    setIsIdeReady(true);
+                }
+            }, [pageName]);
+
+            const title = pageName.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+
+            // 1. Reflections Page (UPDATED FACE/COVER LAYOUT)
+            if (pageName === 'reflections') {
+                return (
+                    <div className="page-container fade-in">
+                        <div className="glass-card content-card article-card">
+                            
+                            {/* PREMIUM COVER & AVATAR SECTION */}
+                            <div className="article-cover"></div>
+                            <div className="author-avatar-wrapper no-select">
+                                <img src="https://res.cloudinary.com/darud4dy1/image/upload/q_auto/f_auto/v1775402021/unnamed_qy4wav.jpg" alt="Rishant Singh" className="profile-pic-large" onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=Rishant+Singh&background=1a1f2e&color=fff&size=150' }} />
+                                <div className="author-info">
+                                    <h3>Rishant Singh</h3>
+                                    <span>Author & Educator</span>
+                                </div>
+                            </div>
+                            
+                            <div className="article-padding">
+                                <h2 className="article-title">Maximizing Time and Energy for Your Success</h2>
+                                <h4 className="article-subtitle">Welcome to Your Pathway to Achievement!</h4>
+                                <div className="article-body">
+                                    <p>As a student, balancing coursework, extracurricular activities, social life, and personal responsibilities can often feel overwhelming. The key to thriving in this demanding environment lies in mastering the art of time and energy utilization. This is where effective strategies can make all the difference.</p>
+                                    
+                                    <h3>The Importance of Time and Energy Management</h3>
+                                    <p>Time and energy are two of your most valuable assets as a student. Efficiently managing both can lead to improved academic performance, reduced stress, and a more fulfilling college experience. By understanding how to allocate your time wisely and conserve your energy for what truly matters, you can achieve your academic and personal goals with greater ease.</p>
+                                    
+                                    <h3>Strategies for Effective Time Management</h3>
+                                    <ul>
+                                        <li><strong>Prioritize Tasks:</strong> Identify your most important tasks and deadlines. Use tools like to-do lists or digital planners to keep track of your responsibilities and ensure you focus on what’s most crucial.</li>
+                                        <li><strong>Create a Schedule:</strong> Design a daily or weekly schedule that includes dedicated study times, class hours, and breaks. Stick to it as closely as possible to maintain a balanced routine.</li>
+                                        <li><strong>Avoid Procrastination:</strong> Break larger tasks into smaller, manageable chunks. Set specific, achievable goals for each study session to stay on track and avoid last-minute cramming.</li>
+                                    </ul>
+                                    
+                                    <h3>Optimizing Your Energy</h3>
+                                    <ul>
+                                        <li><strong>Understand Your Peak Times:</strong> Pay attention to when you feel most energetic and focused during the day. Schedule your most challenging tasks for these peak times to enhance productivity.</li>
+                                        <li><strong>Maintain a Healthy Lifestyle:</strong> Proper nutrition, regular exercise, and adequate sleep are essential for sustaining high energy levels. Incorporate these elements into your routine to support your academic performance.</li>
+                                        <li><strong>Take Breaks:</strong> Regular breaks can prevent burnout and keep your mind fresh. Use techniques like the Pomodoro Technique to work in focused bursts with short breaks in between.</li>
+                                    </ul>
+                                    
+                                    <h3>Balancing Academics and Personal Life</h3>
+                                    <ul>
+                                        <li><strong>Set Realistic Goals:</strong> Establish clear, attainable goals for both your studies and personal life. Break these goals into smaller steps to make them more manageable and track your progress.</li>
+                                        <li><strong>Seek Support:</strong> Don’t hesitate to reach out for help when needed. Utilize campus resources, such as academic advisors or counselling services, and connect with peers who can offer support and encouragement.</li>
+                                    </ul>
+                                    
+                                    <h3>Your Path to Achievement</h3>
+                                    <p>By mastering the skills of time and energy management, you can create a more structured and rewarding academic experience. Our resources and tips are designed to help you develop these essential skills, ensuring you not only meet your goals but also enjoy a balanced and fulfilling student life.</p>
+                                    <p>Thank you for visiting. We’re excited to support you on your journey to success and well-being. Let’s make the most of every moment together!</p>
+                                </div>
+                                <button className="btn no-select" style={{marginTop: '2rem'}} onClick={() => navigate('/')}>← Back to Home</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // 2. Python Programs Page
+            if (pageName === 'python-programs') {
+                return (
+                    <div className="page-container fade-in">
+                        <div className="glass-card content-card" style={{ maxWidth: '1000px' }}>
+                            <h2 className="no-select">Python Programs Syllabus</h2>
+                            <p className="no-select" style={{ color: '#d1d5db', marginBottom: '2rem', fontSize: '1.1rem' }}>Click on a category below to reveal the code snippets. The output terminal runs automatically!</p>
+                            
+                            {Object.entries(groupedSamples).map(([groupName, samples], index) => (
+                                <CategoryDropdown key={groupName} groupName={groupName} samples={samples} isIdeReady={isIdeReady} defaultOpen={index === 0} />
+                            ))}
+
+                            <button className="btn no-select" style={{marginTop: '3rem'}} onClick={() => navigate('/')}>← Back to Home</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            // 3. Document Gallery Pages
+            let currentGalleryData = null;
+            if (pageName === 'cbse-12-cs') currentGalleryData = pageData.cbse12Notes;
+            if (pageName === 'cbse-11-cs') currentGalleryData = pageData.cbse11Notes;
+            if (pageName === 'cbse-10') currentGalleryData = pageData.cbse10Notes;
+            if (pageName === 'pyqs') currentGalleryData = pageData.pyqsFiles;
+            if (pageName === 'archive') currentGalleryData = pageData.archiveFiles;
+            if (pageName === 'circulars') currentGalleryData = pageData.circularsFiles;
+
+            if (currentGalleryData) {
+                return (
+                    <div className="page-container fade-in">
+                        <div className="glass-card content-card" style={{ maxWidth: '1000px' }}>
+                            <h2 className="no-select">{title} Documents</h2>
+                            <p className="no-select" style={{ color: '#d1d5db', fontSize: '1.1rem' }}>Click on any document below to open it securely in a new tab.</p>
+                            
+                            <PdfGallery title={title} notes={currentGalleryData} />
+
+                            <button className="btn no-select" style={{marginTop: '3rem'}} onClick={() => navigate('/')}>← Back to Home</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            // 4. Default Fallback
+            return (
+                <div className="page-container fade-in">
+                    <div className="glass-card content-card">
+                        <h2 className="no-select">{title} Directory</h2>
+                        <p className="no-select">This is the dedicated page for {title}.</p>
+                        <button className="btn no-select" style={{marginTop: '2rem'}} onClick={() => navigate('/')}>← Back to Home</button>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            return (
+                <HashRouter>
+                    <div className="app-background">
+                        <Navbar />
+                        <main className="main-content">
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/page/:pageName" element={<ContentPage />} />
+                            </Routes>
+                        </main>
+                    </div>
+                </HashRouter>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
